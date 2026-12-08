@@ -40,8 +40,8 @@ const FloatingActionButton = ({
     );
 };
 
-const FloatingMenu = ({ 
-    onOpenDonate, 
+const FloatingMenu = ({
+    onOpenDonate,
     onOpenFeedback,
     onOpenConnectedApps,
     showMenu = true,
@@ -51,7 +51,7 @@ const FloatingMenu = ({
     enableMainGradient = false,
     enableFeedbackGradient = false,
     enableDonateGradient = false,
-    enableConnectedAppsGradient = true,
+    enableConnectedAppsGradient = false,
 }) => {
     const [isExpanded, setIsExpanded] = useState(false);
     const [isConnectedAppsActive, setIsConnectedAppsActive] = useState(false);
@@ -86,12 +86,12 @@ const FloatingMenu = ({
 
     return (
         <div ref={menuRef} className="fixed bottom-6 right-6 flex flex-col items-center gap-3 z-40">
-            
+
             <FeedbackCoachmark isMenuExpanded={isExpanded} />
-            
+
             {/* Feedback Button */}
             {showFeedback && (
-                <div 
+                <div
                     className={`transition-all duration-300 transform ${isExpanded ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-10 opacity-0 scale-50 pointer-events-none'} flex flex-col items-center gap-2`}
                 >
                     <FloatingActionButton
@@ -107,7 +107,7 @@ const FloatingMenu = ({
 
             {/* Donate Button */}
             {showDonate && (
-                <div 
+                <div
                     className={`transition-all duration-300 transform ${isExpanded ? 'translate-y-0 opacity-100 scale-100' : 'translate-y-4 opacity-0 scale-50 pointer-events-none'} flex flex-col items-center gap-2`}
                 >
                     <FloatingActionButton

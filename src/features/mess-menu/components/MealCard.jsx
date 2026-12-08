@@ -11,7 +11,7 @@ const MealCard = ({ title, items, commonItems, status, hasEventOverride = false 
 	const getContainerClasses = () => {
 		const baseClasses =
 			"border rounded-xl p-5 flex flex-col h-full shadow-sm transition-all duration-300";
-		const bgClasses = "bg-white dark:bg-input-bg";
+		const bgClasses = "bg-bg dark:bg-input-bg";
 
 		switch (status) {
 			case "active":
