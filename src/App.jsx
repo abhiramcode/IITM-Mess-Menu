@@ -38,12 +38,12 @@ export default function App() {
 	const closeAllModals = () => setModalToShow(null);
 
 	// --- The Domain Check ---
-	const oldHostname = "iitm-mess-menu.vercel.app";
+	const oldHostnames = ["iitm-mess-menu.vercel.app", "digi-mess.vercel.app"];
 	const isMigrateQuery = new URLSearchParams(window.location.search).get("migrate") === "1";
 
-	// If the app is running on the old domain (or migration is explicitly requested
-	// via ?migrate=1, e.g. for local testing), render the special migration component.
-	if (window.location.hostname === oldHostname || isMigrateQuery) {
+	// If the app is running on an old Vercel domain (or migration is explicitly
+	// requested via ?migrate=1, e.g. for local testing), render the migration modal.
+	if (oldHostnames.includes(window.location.hostname) || isMigrateQuery) {
 		return <MigrationApp />;
 	}
 
