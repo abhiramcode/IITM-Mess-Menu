@@ -4,6 +4,7 @@ import { SkeletonTheme } from "react-loading-skeleton";
 import { getContextForDate } from "../features/mess-menu/api/menuApi";
 import {
 	completeSetup,
+	getMessPreferenceForCycle,
 	getPreferenceForCycle,
 	isSetupComplete,
 	setPreferenceForCycle,
@@ -47,7 +48,10 @@ const HomePage = ({ onOpenSettings, onOpenFeedback }) => {
 			if (preferenceForNewCycle) {
 				// A preference exists for the new cycle, so show the confirmation prompt.
 				setModalToShow("confirmNewCycle");
-				setPrefilledPreference(preferenceForNewCycle);
+				setPrefilledPreference({
+					mess: getMessPreferenceForCycle(currentCycleName),
+					menu: preferenceForNewCycle,
+				});
 			} else {
 				// No preference exists, show the standard "new cycle" prompt.
 				setModalToShow("newCyclePrompt");
@@ -55,14 +59,14 @@ const HomePage = ({ onOpenSettings, onOpenFeedback }) => {
 		}
 	}, []);
 
-	const handleOnboardingSave = (cycleName, category) => {
+	const handleOnboardingSave = (cycleName, category, messId) => {
 		// For initial setup, we also need to set the completion flag.
 		if (modalToShow === "initialSetup") {
-			completeSetup(cycleName, category);
+			completeSetup(cycleName, category, messId);
 		}
 
 		// For all onboarding flows, we save the preference and update the "last seen" stamp.
-		setPreferenceForCycle(cycleName, category);
+		setPreferenceForCycle(cycleName, category, messId);
 		updateLastSeenCycle(cycleName);
 
 		setModalToShow(null);

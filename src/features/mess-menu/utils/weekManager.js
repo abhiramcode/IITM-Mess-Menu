@@ -16,7 +16,8 @@ const REFERENCE_WEEK = "A";
 
 // --- localStorage Keys ---
 const SETUP_COMPLETE_KEY = "isSetupComplete";
-const USER_CYCLE_PREFERENCES_KEY = "userCyclePreferences";
+const USER_CYCLE_PREFERENCES_KEY = "userCyclePreferences"; // { cycleName: menuType }
+const USER_CYCLE_MESS_PREFERENCES_KEY = "userCycleMessPreferences"; // { cycleName: messId }
 const LAST_SEEN_CYCLE_NAME_KEY = "lastSeenCycleName";
 
 // --- Core Utility Functions ---
@@ -59,8 +60,8 @@ export function isSetupComplete() {
 	return localStorage.getItem(SETUP_COMPLETE_KEY) === "true";
 }
 
-export function completeSetup(initialCycleName, initialCategory) {
-	setPreferenceForCycle(initialCycleName, initialCategory);
+export function completeSetup(initialCycleName, initialCategory, initialMessId) {
+	setPreferenceForCycle(initialCycleName, initialCategory, initialMessId);
 	localStorage.setItem(SETUP_COMPLETE_KEY, "true");
 }
 
@@ -182,11 +183,45 @@ export const getPreferenceForCycle = (cycleName) => {
 	return preferences[cycleName] || null;
 };
 
-export const setPreferenceForCycle = (cycleName, category) => {
+/**
+ * Saves the menu type for a cycle and, when given, the mess it was chosen through.
+ * The menu type stays the source of truth for rendering; the mess is the
+ * user-facing layer on top of it.
+ */
+export const setPreferenceForCycle = (cycleName, category, messId) => {
 	if (!cycleName || !category) return;
 	const currentPreferences = getCyclePreferences();
 	currentPreferences[cycleName] = category;
 	setCyclePreferences(currentPreferences);
+	if (messId) setMessPreferenceForCycle(cycleName, messId);
+};
+
+export const getCycleMessPreferences = () => {
+	const data = localStorage.getItem(USER_CYCLE_MESS_PREFERENCES_KEY);
+	try {
+		return data ? JSON.parse(data) : {};
+	} catch {
+		return {};
+	}
+};
+
+export const setCycleMessPreferences = (preferences) => {
+	localStorage.setItem(
+		USER_CYCLE_MESS_PREFERENCES_KEY,
+		JSON.stringify(preferences),
+	);
+};
+
+export const getMessPreferenceForCycle = (cycleName) => {
+	if (!cycleName) return null;
+	return getCycleMessPreferences()[cycleName] || null;
+};
+
+export const setMessPreferenceForCycle = (cycleName, messId) => {
+	if (!cycleName || !messId) return;
+	const current = getCycleMessPreferences();
+	current[cycleName] = messId;
+	setCycleMessPreferences(current);
 };
 
 export function getUserCategory() {
@@ -209,7 +244,8 @@ export function updateLastSeenCycle(cycleName) {
 
 export function clearAllUserData() {
 	const appKeys = [
-		"userCyclePreferences",
+		USER_CYCLE_PREFERENCES_KEY,
+		USER_CYCLE_MESS_PREFERENCES_KEY,
 		"isSetupComplete",
 		"lastSeenCycleName",
 		"theme",

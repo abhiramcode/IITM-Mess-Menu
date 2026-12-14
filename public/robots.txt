@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://digi-mess.pages.dev/sitemap.xml

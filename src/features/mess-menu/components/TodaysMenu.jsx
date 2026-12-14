@@ -19,6 +19,7 @@ import {
 	CalendarDays,
 	ChevronLeft,
 	ChevronRight,
+	MapPin,
 	Settings,
 	Sparkles,
 	RotateCcw,
@@ -28,7 +29,13 @@ import {
 import { MENUS, CUISINE_DIET_MAPPING } from "../api/constants";
 import { getContextForDate, getCalendarDateRange } from "../api/menuApi";
 import {
+	findMess,
+	getDisplayMess,
+	getMessesServingMenu,
+} from "../utils/messSelection";
+import {
 	getCurrentWeek,
+	getMessPreferenceForCycle,
 	getPreferenceForCycle,
 	getWeekForDate,
 	getMealStates,
@@ -154,6 +161,14 @@ const TodaysMenu = ({ onOpenSettings, onOpenFeedback }) => {
 	const menuLabel =
 		MENUS.find((menu) => menu.value === userPreferenceForToday)?.label ||
 		"Not Set";
+	const messForToday = getDisplayMess(
+		todayContext?.messes,
+		getMessPreferenceForCycle(todayContext?.cycleName),
+		userPreferenceForToday
+	);
+	const defaultLabel = messForToday
+		? `${messForToday.label} (${menuLabel})`
+		: menuLabel;
 
 	const isViewingToday =
 		new Date().toDateString() === selectedDate.toDateString();
@@ -227,6 +242,22 @@ const TodaysMenu = ({ onOpenSettings, onOpenFeedback }) => {
 			contextForDate?.availableCategories?.[0]?.value ||
 			"";
 	}
+
+	// Mess(es) for the "Showing Menu For" bar. Several messes can serve the same
+	// menu type, so prefer the user's own mess for the selected date's cycle when it
+	// serves the displayed menu; otherwise (browsing another menu via S/N/U/P, or no
+	// saved mess) list every mess serving it.
+	// const servingMesses = getMessesServingMenu(
+	// 	contextForDate?.messes,
+	// 	categoryToDisplay
+	// );
+	// const preferredServingMess = findMess(
+	// 	servingMesses,
+	// 	getMessPreferenceForCycle(contextForDate?.cycleName)
+	// );
+	// const messesForDisplayedMenu = preferredServingMess
+	// 	? [preferredServingMess]
+	// 	: servingMesses;
 
 	const handleCuisineSelect = (cuisineKey) => {
 		setSelectedCuisineOverride(cuisineKey);
@@ -462,8 +493,16 @@ const TodaysMenu = ({ onOpenSettings, onOpenFeedback }) => {
 					</div> 
 					<div className="mt-1 sm:mt-0">
 						<span className="font-medium">Your Mess:</span>
-						<span className="ml-2 badge badge-primary">{menuLabel}</span>
+						<span className="ml-2 badge badge-primary">
+							{messForToday ? messForToday.label : menuLabel}
+						</span>
 					</div>
+					{messForToday && (
+						<div className="mt-1 sm:mt-0">
+							<span className="font-medium">Your Menu:</span>
+							<span className="ml-2 badge badge-primary">{menuLabel}</span>
+						</div>
+					)}
 				</div>
 				<div className="flex items-center gap-1.5 text-xs text-muted/80">
 					<Settings size={12} />
@@ -605,7 +644,7 @@ const TodaysMenu = ({ onOpenSettings, onOpenFeedback }) => {
 									onClick={handleResetToDefault}
 									title={
 										isModified
-											? `Reset to today & default mess (${menuLabel})`
+											? `Reset to today & default mess (${defaultLabel})`
 											: "Default mess preference & today active"
 									}
 									aria-label="Reset to default mess preference and today"
@@ -640,6 +679,25 @@ const TodaysMenu = ({ onOpenSettings, onOpenFeedback }) => {
 										{viewingContext.week}
 									</span>
 								</div>
+								{/* {messesForDisplayedMenu.length > 0 && (
+									<div
+										className="flex items-center gap-1.5"
+										title={
+											messesForDisplayedMenu.length > 1
+												? "Messes serving this menu"
+												: messesForDisplayedMenu[0].location
+										}
+									>
+										<MapPin size={14} className="text-primary" />
+										<span className="font-semibold text-fg">
+											{messesForDisplayedMenu.length === 1
+												? messesForDisplayedMenu[0].label
+												: messesForDisplayedMenu
+														.map((mess) => mess.wing)
+														.join(", ")}
+										</span>
+									</div>
+								)} */}
 							</div>
 						</div>
 					)}

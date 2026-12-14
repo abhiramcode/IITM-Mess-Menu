@@ -41,18 +41,8 @@ export const CUISINE_DIET_MAPPING = {
 	},
 };
 
-export const MESSES = [
-	{ value: "Neelkesh-Neelkanth", label: "Neelkesh-Neelkanth" },
-	{ value: "SRR-Annapurna-PureVeg", label: "SRR-Annapurna-PureVeg" },
-	{ value: "SRR-Nandadevi", label: "SRR-Nandadevi" },
-	{ value: "Firstman-Kanchenjunga", label: "Firstman-Kanchenjunga" },
-	{ value: "RGouras-NangaParbat-Himalaya", label: "RGouras-NangaParbat-Himalaya" },
-	{ value: "Rassense-Makurni", label: "Rassense-Makurni" },
-	{ value: "Prism-Mukurthi", label: "Prism-Mukurthi" },
-	{ value: "SGR-Dodabetta", label: "SGR-Dodabetta" },
-	{ value: "RGouras-Sahyadri-Vindhya", label: "RGouras-Sahyadri-Vindhya" },
-	{ value: "FoodSutra-Satpura", label: "FoodSutra-Satpura" },
-];
+// Messes (and which menu types each serves) live in messMenu.json under "messes",
+// keyed by effective date. See menuApi.getMessesForDate / getMessesForCycle.
 
 export const CATEGORY_REFERENCE_DATES = {
 	South_Veg: {

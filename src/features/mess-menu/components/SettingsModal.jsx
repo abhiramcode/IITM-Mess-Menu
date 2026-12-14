@@ -2,10 +2,13 @@ import React, { useState, useEffect, useCallback } from "react";
 import { getNeighboringCycles, getContextForCycle } from "../api/menuApi";
 import {
 	clearAllUserData,
+	getCycleMessPreferences,
 	getCyclePreferences,
+	setCycleMessPreferences,
 	setCyclePreferences,
 } from "../utils/weekManager";
-import SelectDropdown from "./SelectDropdown";
+import { resolveMessSelection } from "../utils/messSelection";
+import MessMenuPicker from "./MessMenuPicker";
 import { ListChecks, ShieldCheck, Trash2, X } from "lucide-react";
 import ConfirmationModal from "./ConfirmationModal";
 
@@ -16,22 +19,23 @@ import ConfirmationModal from "./ConfirmationModal";
 const CyclePreference = ({
 	cycle,
 	initialPreference,
+	initialMess,
 	onPreferenceChange,
 	isCurrent,
 }) => {
 	const context = getContextForCycle(cycle);
-	const availableMenus = context?.availableCategories || [];
+	const messes = context?.messes || [];
 
-	const [selectedCategory, setSelectedCategory] = useState(() => {
-		const isValid = availableMenus.some(
-			(menu) => menu.value === initialPreference
-		);
-		return isValid ? initialPreference : availableMenus[0]?.value || "";
-	});
+	const [selection, setSelection] = useState(() =>
+		resolveMessSelection(messes, {
+			mess: initialMess,
+			menu: initialPreference,
+		})
+	);
 
 	useEffect(() => {
-		onPreferenceChange(cycle.name, selectedCategory);
-	}, [selectedCategory, cycle.name, onPreferenceChange]);
+		onPreferenceChange(cycle.name, selection);
+	}, [selection, cycle.name, onPreferenceChange]);
 
 	// Conditionally add a highlight class if this is the current cycle
 	const containerClasses = `p-4 border rounded-lg bg-input-bg transition-all ${
@@ -46,12 +50,12 @@ const CyclePreference = ({
 					<span className="badge badge-primary text-xs">Current</span>
 				)}
 			</div>
-			<SelectDropdown
+			<MessMenuPicker
 				label="Your Mess for this Cycle"
-				id={`settings-mess-${cycle.startDate}`}
-				value={selectedCategory}
-				onChange={(e) => setSelectedCategory(e.target.value)}
-				options={availableMenus}
+				idPrefix={`settings-${cycle.startDate}`}
+				messes={messes}
+				value={selection}
+				onChange={setSelection}
 			/>
 		</div>
 	);
@@ -67,24 +71,30 @@ const SettingsModal = ({ isOpen, onClose }) => {
 		next: null,
 	});
 	const [preferences, setPreferences] = useState(() => getCyclePreferences());
+	const [messPreferences, setMessPreferences] = useState(() =>
+		getCycleMessPreferences()
+	);
 	const [isConfirmOpen, setIsConfirmOpen] = useState(false);
 
 	useEffect(() => {
 		if (isOpen) {
 			setNeighboringCycles(getNeighboringCycles());
 			setPreferences(getCyclePreferences());
+			setMessPreferences(getCycleMessPreferences());
 		}
 	}, [isOpen]);
 
-	const handlePreferenceChange = useCallback((cycleName, category) => {
-		setPreferences((prev) => ({
-			...prev,
-			[cycleName]: category,
-		}));
+	const handlePreferenceChange = useCallback((cycleName, { mess, menu }) => {
+		if (!menu) return;
+		setPreferences((prev) => ({ ...prev, [cycleName]: menu }));
+		if (mess) {
+			setMessPreferences((prev) => ({ ...prev, [cycleName]: mess }));
+		}
 	}, []);
 
 	const handleSave = () => {
 		setCyclePreferences(preferences);
+		setCycleMessPreferences(messPreferences);
 		onClose();
 		window.location.reload();
 	};
@@ -115,34 +125,22 @@ const SettingsModal = ({ isOpen, onClose }) => {
 								<ListChecks size={18} />
 								Mess Preferences
 							</h3>
-							{neighboringCycles.previous && (
-								<CyclePreference
-									cycle={neighboringCycles.previous}
-									initialPreference={
-										preferences[neighboringCycles.previous.name]
-									}
-									onPreferenceChange={handlePreferenceChange}
-									isCurrent={false}
-								/>
-							)}
-							{neighboringCycles.current && (
-								<CyclePreference
-									cycle={neighboringCycles.current}
-									initialPreference={
-										preferences[neighboringCycles.current.name]
-									}
-									onPreferenceChange={handlePreferenceChange}
-									isCurrent={true} // Mark the current cycle
-								/>
-							)}
-							{neighboringCycles.next && (
-								<CyclePreference
-									cycle={neighboringCycles.next}
-									initialPreference={preferences[neighboringCycles.next.name]}
-									onPreferenceChange={handlePreferenceChange}
-									isCurrent={false}
-								/>
-							)}
+							{[
+								neighboringCycles.previous,
+								neighboringCycles.current,
+								neighboringCycles.next,
+							]
+								.filter(Boolean)
+								.map((cycle) => (
+									<CyclePreference
+										key={cycle.name}
+										cycle={cycle}
+										initialPreference={preferences[cycle.name]}
+										initialMess={messPreferences[cycle.name]}
+										onPreferenceChange={handlePreferenceChange}
+										isCurrent={cycle === neighboringCycles.current}
+									/>
+								))}
 						</div>
 
 						{/* Separator between sections */}

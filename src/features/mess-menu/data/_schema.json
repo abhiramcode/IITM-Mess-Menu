@@ -41,6 +41,28 @@
 		}
 	],
 
+	"messes": {
+		"_guide": [
+			"1. PURPOSE: Maps physical messes (what users pick) to the menu types (Categories) they serve. The app still renders by menu type.",
+			"2. NAMING: Key is the date the allocation takes effect (YYYY-MM-DD). Use a cycle's startDate.",
+			"3. FALLBACK: A cycle uses the latest key <= its startDate, so only add a new key when the allocation changes. Fixed for the whole cycle.",
+			"4. ID: Keep 'id' stable across cycles for the same mess (it is stored in user preferences and sent with feedback).",
+			"5. MENUS: Category keys from 'versions'. Order matters: the first is the default. Empty list (e.g. food court) = shown in feedback only, not selectable as a menu."
+		],
+
+		"YYYY-MM-DD": [
+			{
+				"id": "SRR-Nandadevi",
+				"shortName": "SRR",
+				"caterer": "Shree Raja Rajeshwari",
+				"wing": "Nandadevi",
+				"building": "Himalaya",
+				"floor": "First Floor Right",
+				"menus": ["South_Veg", "South_Non_Veg"]
+			}
+		]
+	},
+
 	"overrides": {
 		"_guide": [
 			"1. PURPOSE: Permanent patches to the current menu (e.g., Committee changes Tuesday Dinner forever).",

@@ -33,6 +33,57 @@ const deepMerge = (base, override) => {
 	return merged;
 };
 
+// --- Mess Map (mess -> menu types it serves) ---
+
+const DATE_KEY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
+const decorateMess = (mess, availableCategoryKeys) => ({
+	...mess,
+	menus: (mess.menus || []).filter(
+		(menu) => !availableCategoryKeys || availableCategoryKeys.includes(menu),
+	),
+	label: `${mess.shortName} – ${mess.wing}`,
+	location: [mess.building, mess.floor].filter(Boolean).join(", "),
+});
+
+/**
+ * Returns the mess list in effect on `anchorDateKey` (YYYY-MM-DD): the entry with
+ * the latest key <= anchor. Falls back to the earliest entry for older dates.
+ */
+const getMessListForDateKey = (anchorDateKey) => {
+	const allocations = data.messes || {};
+	const keys = Object.keys(allocations)
+		.filter((key) => DATE_KEY_PATTERN.test(key))
+		.sort();
+	if (keys.length === 0) return [];
+
+	let chosenKey = keys[0];
+	for (const key of keys) {
+		if (key <= anchorDateKey) chosenKey = key;
+	}
+	return allocations[chosenKey] || [];
+};
+
+/**
+ * The mess map is fixed per cycle, so it is resolved by the start date of the
+ * cycle containing `date` (or by `date` itself when no cycle covers it).
+ * Pass `availableCategoryKeys` to drop menus that the menu data does not have.
+ */
+export const getMessesForCycle = (cycle, availableCategoryKeys) => {
+	if (!cycle) return [];
+	return getMessListForDateKey(cycle.startDate).map((mess) =>
+		decorateMess(mess, availableCategoryKeys),
+	);
+};
+
+export const getMessesForDate = (date, availableCategoryKeys) => {
+	const cycle = getCycleForDate(date);
+	const anchor = cycle ? cycle.startDate : toLocalDateString(date);
+	return getMessListForDateKey(anchor).map((mess) =>
+		decorateMess(mess, availableCategoryKeys),
+	);
+};
+
 const getMenuContentForDate = (date) => {
 	const targetDate = new Date(date);
 	targetDate.setHours(0, 0, 0, 0);
@@ -253,6 +304,7 @@ export const getContextForDate = (date) => {
 		eventMeals: eventMeals,
 		menuContent: menuContent,
 		availableCategories: availableCategories,
+		messes: getMessesForDate(date, availableCategoryKeys),
 	};
 };
 export const getContextForCycle = (cycle) => {
@@ -271,6 +323,7 @@ export const getContextForCycle = (cycle) => {
 		versionId: versionId,
 		menuContent: menuContent,
 		availableCategories: availableCategories,
+		messes: getMessesForCycle(cycle, availableCategoryKeys),
 	};
 };
 

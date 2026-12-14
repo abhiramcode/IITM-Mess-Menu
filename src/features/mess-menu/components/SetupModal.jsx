@@ -1,26 +1,40 @@
 import React, { useState } from "react";
 import { getContextForDate } from "../api/menuApi";
-import { APP_NAME, MENUS } from "../api/constants";
-import SelectDropdown from "./SelectDropdown";
+import { APP_NAME } from "../api/constants";
+import MessMenuPicker from "./MessMenuPicker";
+import {
+	findMess,
+	getMenuLabel,
+	getSelectableMesses,
+	resolveMessSelection,
+} from "../utils/messSelection";
 
+/**
+ * `prefilledPreference` is { mess, menu } (mess may be null for users who set
+ * their preference before messes were introduced).
+ */
 const SetupModal = ({ onSave, context, prefilledPreference }) => {
 	const currentContext = getContextForDate(new Date());
 	const currentCycleName = currentContext?.cycleName || "";
-	const availableMenus = currentContext?.availableCategories || [];
+	const messes = currentContext?.messes || [];
 
-	const [isChanging, setIsChanging] = useState(false);
-	const [selectedCategory, setSelectedCategory] = useState(() => {
-		const initialValue = prefilledPreference || availableMenus[0]?.value || "";
-		return initialValue;
-	});
+	const prefilledMess = findMess(
+		getSelectableMesses(messes),
+		prefilledPreference?.mess,
+	);
+	// Without a known mess there is nothing meaningful to confirm, so go straight to picking.
+	const [isChanging, setIsChanging] = useState(() => !prefilledMess);
+	const [selection, setSelection] = useState(() =>
+		resolveMessSelection(messes, prefilledPreference || {}),
+	);
 
 	const handleSave = () => {
-		onSave(currentCycleName, selectedCategory);
+		onSave(currentCycleName, selection.menu, selection.mess);
 	};
 
-	const getFullCategoryLabel = (value) => {
-		return MENUS.find((m) => m.value === value)?.label || value;
-	};
+	const prefilledLabel = prefilledMess
+		? `${prefilledMess.label} (${getMenuLabel(prefilledPreference?.menu)})`
+		: getMenuLabel(prefilledPreference?.menu);
 
 	// UI for the confirmation prompt when a preference already exists for a new cycle
 	if (context === "confirmNewCycle") {
@@ -36,9 +50,7 @@ const SetupModal = ({ onSave, context, prefilledPreference }) => {
 							<p className="text-muted mb-6">
 								The new "{currentCycleName}" cycle has begun. We see you've
 								already set your preference to
-								<strong className="text-primary mx-1">
-									{getFullCategoryLabel(prefilledPreference)}
-								</strong>
+								<strong className="text-primary mx-1">{prefilledLabel}</strong>
 								. Is this correct?
 							</p>
 							<div className="flex justify-between gap-3 mt-6">
@@ -56,24 +68,28 @@ const SetupModal = ({ onSave, context, prefilledPreference }) => {
 					) : (
 						<>
 							<p className="text-muted mb-6">
-								Please select your new preference for the "{currentCycleName}"
-								cycle.
+								Please select your mess for the "{currentCycleName}" cycle.
 							</p>
-							<SelectDropdown
-								label="Your Mess"
-								id="setup-mess-change"
-								value={selectedCategory}
-								onChange={(e) => setSelectedCategory(e.target.value)}
-								options={availableMenus}
+							<MessMenuPicker
+								messes={messes}
+								value={selection}
+								onChange={setSelection}
+								idPrefix="setup-change"
 							/>
 							<div className="flex justify-between gap-3 mt-6">
+								{prefilledMess && (
+									<button
+										onClick={() => setIsChanging(false)}
+										className="btn-secondary"
+									>
+										Cancel
+									</button>
+								)}
 								<button
-									onClick={() => setIsChanging(false)}
-									className="btn-secondary"
+									onClick={handleSave}
+									disabled={!selection.menu}
+									className="btn-primary ml-auto"
 								>
-									Cancel
-								</button>
-								<button onClick={handleSave} className="btn-primary">
 									Save Change
 								</button>
 							</div>
@@ -88,13 +104,12 @@ const SetupModal = ({ onSave, context, prefilledPreference }) => {
 	const content = {
 		initialSetup: {
 			title: `Welcome to ${APP_NAME}`,
-			// --- THE FIX IS HERE ---
 			description: `To get started, please select your mess for the current cycle: "${currentCycleName}".`,
 			buttonText: "Save & Continue",
 		},
 		newCyclePrompt: {
 			title: "Welcome to the New Cycle!",
-			description: `The menu has been updated for the "${currentCycleName}" cycle. Please select your mess preference.`,
+			description: `The menu has been updated for the "${currentCycleName}" cycle. Please select your mess.`,
 			buttonText: "Confirm & Save",
 		},
 	};
@@ -106,24 +121,15 @@ const SetupModal = ({ onSave, context, prefilledPreference }) => {
 			<div className="bg-bg border border-border rounded-xl shadow-2xl p-6 w-full max-w-md mx-4 relative">
 				<h2 className="text-2xl font-bold text-fg m-0 mb-2">{title}</h2>
 				<p className="text-muted mb-6">{description}</p>
-				<div className="space-y-4">
-					{availableMenus.length > 0 ? (
-						<SelectDropdown
-							label="Your Mess"
-							id="setup-mess"
-							value={selectedCategory}
-							onChange={(e) => setSelectedCategory(e.target.value)}
-							options={availableMenus}
-						/>
-					) : (
-						<p className="text-center text-muted border border-border rounded-lg p-4">
-							Loading available messes...
-						</p>
-					)}
-				</div>
+				<MessMenuPicker
+					messes={messes}
+					value={selection}
+					onChange={setSelection}
+					idPrefix="setup"
+				/>
 				<button
 					onClick={handleSave}
-					disabled={!selectedCategory}
+					disabled={!selection.menu}
 					className="btn-primary w-full mt-6"
 				>
 					{buttonText}

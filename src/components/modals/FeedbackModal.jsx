@@ -1,6 +1,7 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import { MessageSquare, X, Send } from "lucide-react";
-import { MESSES } from "../../features/mess-menu/api/constants";
+import { getMessesForDate } from "../../features/mess-menu/api/menuApi";
+import { getIndianTime } from "../../features/mess-menu/utils/weekManager";
 
 
 const FeedbackModal = ({ isOpen, onClose }) => {
@@ -11,6 +12,13 @@ const FeedbackModal = ({ isOpen, onClose }) => {
 		contact: "",
 	});
 	const [status, setStatus] = useState("idle"); // idle, submitting, success, error
+
+	// All messes of the current cycle (incl. ones without a menu, e.g. food court).
+	// Resolved when the modal opens so a long-lived PWA session picks up a new cycle.
+	const messes = useMemo(
+		() => (isOpen ? getMessesForDate(getIndianTime()) : []),
+		[isOpen],
+	);
 
 	if (!isOpen) return null;
 
@@ -118,8 +126,8 @@ const FeedbackModal = ({ isOpen, onClose }) => {
 										)}
 										{(formData.type === "Mess-Issue" || formData.type === "Mess-Improve") && (
 											<>
-												{MESSES.map((mess) => (
-													<option key={mess.value} value={mess.value}>
+												{messes.map((mess) => (
+													<option key={mess.id} value={mess.id}>
 														{mess.label}
 													</option>
 												))}

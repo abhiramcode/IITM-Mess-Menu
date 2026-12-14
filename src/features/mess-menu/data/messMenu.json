@@ -8504,52 +8504,92 @@
 	},
 	"cycles": [
 		{
-			"name": "Oct 12, 2026 to Nov 19, 2026",
-			"startDate": "2026-10-12",
-			"endDate": "2026-11-19"
-		},
-		{
 			"name": "Nov 20, 2026 to Dec 12, 2026",
 			"startDate": "2026-11-20",
 			"endDate": "2026-12-12"
-		}
-	],
-	"overrides": {},
-	"eventOverrides": [
-		{
-			"eventName": "Mess Registration Open",
-			"description": "Mess Registration for the next cycle is open\nRead student's feedback by <a href='https://docs.google.com/spreadsheets/d/1NeglaMeId-p5glsISIkmJwPa-JAQnI4HLRzdfi5lgIM/edit?gid=0#gid=0' className='text-primary underline' target='_blank'>clicking here.</a>\nShare your thoughts by <a href='#feedback' className='text-primary underline'>giving feedback.</a>\nTake a wise Decision.",
-			"startDate": "2026-10-03",
-			"endDate": "2026-10-11",
-			"rules": []
 		},
 		{
-			"eventName": "Diwali Happy Meal",
-			"description": "A Festive Feast of Joy & Togetherness 🎉",
-			"startDate": "2026-11-07",
-			"endDate": "2026-11-07",
-			"rules": [
-				{
-					"type": "override",
-					"onDate": "2026-11-07",
-					"targetMeal": "Dinner",
-					"items": {
-						"All_Categories": [
-							"Drink: Nannari Sharbat",
-							"Soup: Sweet Corn Vegetable Soup",
-							"Starters: Schezwan Chilli Potato",
-							"Snacks: Aloo Tikki Chaat",
-							"*Paneer Dum Biryani*",
-							"Butter Phulka",
-							"Veg Kolhapuri (Gravy)",
-							"Dal Makhani",
-							"Veg Raita",
-							"Dessert: *Jalebi/Kova Jamun*",
-							"Dessert: Ice Cream"
-						]
-					}
-				}
-			]
+			"name": "Dec 13, 2026 to Jan 17, 2027",
+			"startDate": "2026-12-13",
+			"endDate": "2027-01-17"
 		}
-	]
+	],
+	"messes": {
+		"2026-11-20": [
+			{
+				"id": "Neelkesh-Neelkanth",
+				"shortName": "Neelkesh",
+				"caterer": "Neelkesh",
+				"wing": "Neelkanth",
+				"building": "Himalaya",
+				"floor": "Ground Floor",
+				"menus": ["North_Veg"]
+			},
+			{
+				"id": "SRR-Nandadevi",
+				"shortName": "SRR",
+				"caterer": "Shree Raja Rajeshwari",
+				"wing": "Nandadevi",
+				"building": "Himalaya",
+				"floor": "First Floor Right",
+				"menus": ["South_Veg", "South_Non_Veg"]
+			},
+			{
+				"id": "Firstman-Kanchenjunga",
+				"shortName": "Firstman",
+				"caterer": "Firstman Management",
+				"wing": "Kanchenjunga",
+				"building": "Himalaya",
+				"floor": "Second Floor Left",
+				"menus": ["North_Veg", "North_Non_Veg"]
+			},
+			{
+				"id": "Rassense-Makurni",
+				"shortName": "Rassense",
+				"caterer": "Rassense (CRCL LLP)",
+				"wing": "Makurni",
+				"building": "Nilgiri",
+				"floor": "Ground Floor",
+				"menus": ["Unified_Veg", "Unified_Non_Veg"]
+			},
+			{
+				"id": "Prism-Mukurthi",
+				"shortName": "Prism",
+				"caterer": "Prism",
+				"wing": "Mukurthi",
+				"building": "Nilgiri",
+				"floor": "First Floor",
+				"menus": ["Protein_Veg", "Protein_Non_Veg"]
+			},
+			{
+				"id": "SGR-Dodabetta",
+				"shortName": "SGR",
+				"caterer": "Sri Guru Raghavendra (Food Court)",
+				"wing": "Dodabetta",
+				"building": "Nilgiri",
+				"floor": "Second Floor",
+				"menus": []
+			},
+			{
+				"id": "RGouras-Sahyadri-Vindhya",
+				"shortName": "R Gouras",
+				"caterer": "R Gouras",
+				"wing": "Sahyadri",
+				"building": "Vindhya",
+				"floor": "Ground Floor",
+				"menus": ["North_Veg", "North_Non_Veg"]
+			},
+			{
+				"id": "FoodSutra-Satpura",
+				"shortName": "Food Sutra",
+				"caterer": "Food Sutra (CRCL LLP)",
+				"wing": "Satpura",
+				"building": "Vindhya",
+				"floor": "First Floor",
+				"menus": ["South_Veg", "South_Non_Veg"]
+			}
+		]
+	},
+	"overrides": {},
+	"eventOverrides": []
 }

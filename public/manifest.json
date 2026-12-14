@@ -1,7 +1,7 @@
 {
 	"name": "DigiMess",
 	"short_name": "DigiMess",
-	"description": "A user-friendly web application to view and explore the daily mess menus at IIT Madras.",
+	"description": "Daily IIT Madras mess menu for IITM students. View breakfast, lunch, snacks and dinner for all messes instantly.",
 	"icons": [
 		{
 			"src": "/android-chrome-192x192.png",
