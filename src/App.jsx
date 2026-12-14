@@ -39,9 +39,11 @@ export default function App() {
 
 	// --- The Domain Check ---
 	const oldHostname = "iitm-mess-menu.vercel.app";
+	const isMigrateQuery = new URLSearchParams(window.location.search).get("migrate") === "1";
 
-	// If the app is running on the old domain, render the special migration component.
-	if (window.location.hostname === oldHostname) {
+	// If the app is running on the old domain (or migration is explicitly requested
+	// via ?migrate=1, e.g. for local testing), render the special migration component.
+	if (window.location.hostname === oldHostname || isMigrateQuery) {
 		return <MigrationApp />;
 	}
 
