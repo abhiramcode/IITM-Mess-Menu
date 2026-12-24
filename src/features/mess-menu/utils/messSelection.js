@@ -19,6 +19,41 @@ const getDietForMenu = (menu) => {
 	return null;
 };
 
+const CUISINE_LABELS = {
+	South: "South Indian",
+	North: "North Indian",
+	Unified: "Unified",
+	Protein: "Protein",
+};
+
+/**
+ * Splits a menu type into display parts, e.g. South_Non_Veg ->
+ * { cuisine: "South", cuisineLabel: "South Indian", diet: "Nonveg", dietLabel: "Non-Veg" }.
+ * Unknown menu types fall back to their full label as a single "diet".
+ */
+export const describeMenu = (menu) => {
+	for (const [cuisine, dietMap] of Object.entries(CUISINE_DIET_MAPPING)) {
+		for (const [diet, value] of Object.entries(dietMap)) {
+			if (value !== menu) continue;
+			const dietLabel =
+				diet === "Nonveg"
+					? "Non-Veg"
+					: diet === "Pureveg"
+					? cuisine === "North"
+						? "No Onion/Garlic"
+						: "Pure Veg"
+					: "Veg";
+			return {
+				cuisine,
+				cuisineLabel: CUISINE_LABELS[cuisine] || cuisine,
+				diet,
+				dietLabel,
+			};
+		}
+	}
+	return { cuisine: menu, cuisineLabel: "", diet: null, dietLabel: getMenuLabel(menu) };
+};
+
 /** Messes that serve at least one available menu (e.g. excludes the food court). */
 export const getSelectableMesses = (messes) =>
 	(messes || []).filter((mess) => mess.menus.length > 0);

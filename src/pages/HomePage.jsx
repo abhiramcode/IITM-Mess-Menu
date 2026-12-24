@@ -12,6 +12,7 @@ import {
 } from "../features/mess-menu/utils/weekManager";
 
 import MenuExplorer from "../features/mess-menu/components/MenuExplorer";
+import MessDirectory from "../features/mess-menu/components/MessDirectory";
 import SetupModal from "../features/mess-menu/components/SetupModal";
 import TodaysMenu from "../features/mess-menu/components/TodaysMenu";
 import PwaInstallButton from "../components/ui/PwaInstallButton";
@@ -115,6 +116,10 @@ const HomePage = ({ onOpenSettings, onOpenFeedback }) => {
 					/>
 					{/* Hold the ?install=1 landing while a setup modal is open: its save click shows the prompt. */}
 					<PwaInstallButton landOnIntent={!modalToShow} />
+					<div className="w-full max-w-7xl mx-auto px-4">
+						<div className="border-t border-border my-4 sm:my-10"></div>
+					</div>
+					<MessDirectory />
 					<div className="w-full max-w-7xl mx-auto px-4">
 						<div className="border-t border-border my-4 sm:my-10"></div>
 					</div>
