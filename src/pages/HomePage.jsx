@@ -15,6 +15,12 @@ import MenuExplorer from "../features/mess-menu/components/MenuExplorer";
 import SetupModal from "../features/mess-menu/components/SetupModal";
 import TodaysMenu from "../features/mess-menu/components/TodaysMenu";
 import PwaInstallButton from "../components/ui/PwaInstallButton";
+import {
+	clearInstallIntent,
+	getDeferredPwaPrompt,
+	hasInstallIntent,
+	promptPwaInstall,
+} from "../lib/pwaInstall";
 
 /**
  * The Home Page — the main Mess Menu experience.
@@ -59,7 +65,7 @@ const HomePage = ({ onOpenSettings, onOpenFeedback }) => {
 		}
 	}, []);
 
-	const handleOnboardingSave = (cycleName, category, messId) => {
+	const handleOnboardingSave = async (cycleName, category, messId) => {
 		// For initial setup, we also need to set the completion flag.
 		if (modalToShow === "initialSetup") {
 			completeSetup(cycleName, category, messId);
@@ -69,7 +75,19 @@ const HomePage = ({ onOpenSettings, onOpenFeedback }) => {
 		setPreferenceForCycle(cycleName, category, messId);
 		updateLastSeenCycle(cycleName);
 
-		setModalToShow(null);
+		// The modal stays open until the reload, so PwaInstallButton's landing
+		// (gated on !modalToShow) cannot consume ?install=1 while the prompt is up.
+
+		// "/?install=1": the save click is a user gesture, which browsers require
+		// for the install prompt, so show it right after menu selection.
+		// prompt() runs synchronously inside promptPwaInstall, within this click.
+		if (hasInstallIntent() && getDeferredPwaPrompt()) {
+			const outcome = await promptPwaInstall();
+			// On "error" keep ?install=1 so the reload still lands on the CTA.
+			if (outcome !== "error") clearInstallIntent();
+		}
+		// Otherwise ?install=1 survives the reload and PwaInstallButton lands on
+		// the CTA once the browser offers installation.
 		window.location.reload();
 	};
 
@@ -95,7 +113,8 @@ const HomePage = ({ onOpenSettings, onOpenFeedback }) => {
 						onOpenSettings={onOpenSettings}
 						onOpenFeedback={onOpenFeedback}
 					/>
-					<PwaInstallButton />
+					{/* Hold the ?install=1 landing while a setup modal is open: its save click shows the prompt. */}
+					<PwaInstallButton landOnIntent={!modalToShow} />
 					<div className="w-full max-w-7xl mx-auto px-4">
 						<div className="border-t border-border my-4 sm:my-10"></div>
 					</div>

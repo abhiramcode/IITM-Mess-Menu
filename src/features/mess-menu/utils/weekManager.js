@@ -249,6 +249,7 @@ export function clearAllUserData() {
 		"isSetupComplete",
 		"lastSeenCycleName",
 		"theme",
+		"pwaIosHintDismissed", // see IOS_HINT_DISMISSED_KEY in lib/pwaInstall
 	];
 	appKeys.forEach((key) => localStorage.removeItem(key));
 	window.location.reload();
