@@ -8,6 +8,11 @@ export default defineConfig(({ command }) => {
 	const isDevServer = command === "serve";
 
 	return {
+		server: {
+			// Vite does not run the functions in functions/api/. To use them in dev,
+			// also run "npx wrangler pages dev public" (it listens on port 8788).
+			proxy: { "/api/": "http://localhost:8788" },
+		},
 		plugins: [
 			react(),
 			tailwindcss(),

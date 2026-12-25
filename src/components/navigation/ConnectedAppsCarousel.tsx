@@ -14,13 +14,13 @@ const CONNECTED_APPS_CARDS: CarouselCard[] = [
     color: "bg-primary-500",
     icon: UtensilsCrossed,
   },
-  // {
-  //   id: "digievents",
-  //   title: "DigiEvents",
-  //   value: "Stay updated with Events",
-  //   color: "bg-primary-700",
-  //   icon: CalendarDays,
-  // },
+  {
+    id: "digievents",
+    title: "DigiEvents",
+    value: "Stay updated with Events",
+    color: "bg-primary-700",
+    icon: CalendarDays,
+  },
   {
     id: "digifacilities",
     title: "DigiFacilities",

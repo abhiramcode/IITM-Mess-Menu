@@ -1,392 +1,236 @@
-import React, { useState, useMemo, useRef, useEffect } from "react";
-import { motion, AnimatePresence } from "motion/react";
-import {
-	MapPin,
-	Clock,
-	Tag,
-	ChevronDown,
-	CalendarCheck,
-	CalendarX2,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { CalendarX2, CloudOff } from "lucide-react";
+import PillTabs from "../../../components/ui/PillTabs";
+import { formatMoment, isFinished } from "../utils/eventFormat";
+import EventCard from "./EventCard";
 
-/* ═══════════════════════════════════════════════════════
-   CONSTANTS
-   ═══════════════════════════════════════════════════════ */
+const CURRENT = "Current";
+const FINISHED = "Finished";
+const STATUS_TABS = [CURRENT, FINISHED];
 
-const SPRING = { type: "spring", stiffness: 350, damping: 28 };
+const ALL = "All";
+const CATEGORY_TABS = {
+	event: "Events",
+	opportunity: "Opportunities",
+	deadline: "Deadlines",
+	notice: "Notices",
+};
 
-const ITEMS_PER_PAGE_MOBILE = 4;
-const ITEMS_PER_PAGE_DESKTOP = 6;
-
-const STATUS_TABS = ["Upcoming", "Finished"];
-
-/* ═══════════════════════════════════════════════════════
-   HELPERS
-   ═══════════════════════════════════════════════════════ */
-
-function isExpired(displayCutoff) {
-	return new Date(displayCutoff) < new Date();
-}
-
-function useItemsPerPage() {
-	const [count, setCount] = useState(ITEMS_PER_PAGE_DESKTOP);
+/** The current time, updated every minute so that events end on time. */
+const useNow = () => {
+	const [now, setNow] = useState(Date.now);
 	useEffect(() => {
-		const update = () =>
-			setCount(
-				window.innerWidth < 640
-					? ITEMS_PER_PAGE_MOBILE
-					: ITEMS_PER_PAGE_DESKTOP
-			);
-		update();
-		window.addEventListener("resize", update);
-		return () => window.removeEventListener("resize", update);
+		const timer = setInterval(() => setNow(Date.now()), 60 * 1000);
+		return () => clearInterval(timer);
 	}, []);
-	return count;
-}
+	return now;
+};
 
-/* ═══════════════════════════════════════════════════════
-   PILL TABS — Reusable velocity-style tabs with sliding indicator
-   ═══════════════════════════════════════════════════════ */
-
-function PillTabs({ items, active, onChange, className = "", center = false }) {
-	const containerRef = useRef(null);
-	const [indicatorStyle, setIndicatorStyle] = useState({});
-
-	useEffect(() => {
-		const el = containerRef.current?.querySelector(
-			`[data-tab="${active}"]`
-		);
-		if (el) {
-			setIndicatorStyle({
-				left: el.offsetLeft,
-				width: el.offsetWidth,
-			});
-		}
-	}, [active]);
-
+function Message({ icon: Icon, title, text, onRetry }) {
 	return (
-		<div className={`relative w-full ${className}`}>
-			<div
-				ref={containerRef}
-				className={`relative flex items-center gap-1 overflow-x-auto py-1.5 px-2 no-scrollbar ${
-					center ? "justify-center" : "sm:justify-center"
-				}`}
-			>
-				{/* Sliding indicator pill */}
-				<motion.div
-					className="absolute top-1.5 bottom-1.5 rounded-xl bg-primary/15 dark:bg-primary/20"
-					initial={false}
-					animate={indicatorStyle}
-					transition={{ type: "spring", stiffness: 400, damping: 30 }}
-					style={{ height: "calc(100% - 12px)" }}
-				/>
-
-				{items.map((item) => (
-					<button
-						key={item}
-						data-tab={item}
-						onClick={() => onChange(item)}
-						className={`relative z-10 shrink-0 rounded-xl px-4 py-2 text-sm font-medium transition-colors duration-200
-							${
-								active === item
-									? "text-primary"
-									: "text-muted hover:text-fg"
-							}`}
-					>
-						{item}
-					</button>
-				))}
-			</div>
+		<div className="text-center py-16 px-4 text-muted" role="status">
+			<Icon size={40} className="mx-auto mb-3 opacity-40" aria-hidden="true" />
+			<p className="font-medium text-fg">{title}</p>
+			{text && <p className="text-sm mt-1">{text}</p>}
+			{onRetry && (
+				<button onClick={onRetry} className="btn-primary mt-5">
+					Try again
+				</button>
+			)}
 		</div>
 	);
 }
 
-/* ═══════════════════════════════════════════════════════
-   SINGLE EVENT ITEM — Expandable list item
-   ═══════════════════════════════════════════════════════ */
-
-function EventItem({ event, isExpanded, onToggle }) {
-	const expired = isExpired(event.display_cutoff);
-
+function LoadingCards() {
 	return (
-		<motion.div
-			layout
-			onClick={onToggle}
-			className={`group cursor-pointer rounded-2xl border transition-colors duration-200 overflow-hidden select-none
-				${
-					expired
-						? "border-border/50 bg-input-bg/50 opacity-75"
-						: "border-border bg-bg hover:border-primary/30 hover:shadow-sm"
-				}`}
-			transition={SPRING}
-		>
-			{/* ── Collapsed header (always visible) ── */}
-			<div className="flex items-start gap-3 p-4 sm:p-5">
-				{/* Status icon */}
+		<div className="flex flex-col gap-3" role="status" aria-label="Loading events">
+			{[1, 2, 3, 4].map((key) => (
 				<div
-					className={`mt-0.5 flex size-9 shrink-0 items-center justify-center rounded-xl
-					${
-						expired
-							? "bg-badge-red-bg text-badge-red-fg"
-							: "bg-badge-green-bg text-badge-green-fg"
-					}`}
-				>
-					{expired ? (
-						<CalendarX2 size={18} />
-					) : (
-						<CalendarCheck size={18} />
-					)}
-				</div>
-
-				{/* Title + Description */}
-				<div className="flex-1 min-w-0">
-					<div className="flex items-center gap-2 mb-0.5">
-						<h4
-							className={`text-sm sm:text-base font-semibold leading-tight truncate
-							${expired ? "text-muted line-through" : "text-fg"}`}
-						>
-							{event.title}
-						</h4>
-					</div>
-					<p className="text-xs sm:text-sm text-muted leading-relaxed line-clamp-2">
-						{event.description}
-					</p>
-				</div>
-
-				{/* Category badge + Expand chevron */}
-				<div className="flex items-center gap-2 shrink-0">
-					<span className="badge badge-primary hidden sm:inline-flex text-[11px]">
-						{event.category}
-					</span>
-					<motion.div
-						animate={{ rotate: isExpanded ? 180 : 0 }}
-						transition={{ duration: 0.25 }}
-						className="text-muted"
-					>
-						<ChevronDown size={18} />
-					</motion.div>
-				</div>
-			</div>
-
-			{/* ── Expanded detail panel ── */}
-			<AnimatePresence initial={false}>
-				{isExpanded && (
-					<motion.div
-						initial={{ height: 0, opacity: 0 }}
-						animate={{ height: "auto", opacity: 1 }}
-						exit={{ height: 0, opacity: 0 }}
-						transition={{
-							height: { type: "spring", stiffness: 300, damping: 28 },
-							opacity: { duration: 0.2 },
-						}}
-						className="overflow-hidden"
-					>
-						<div className="border-t border-border/60 px-4 sm:px-5 pb-4 sm:pb-5 pt-3 sm:pt-4">
-							<div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-								{/* Venue */}
-								<div className="flex items-start gap-2">
-									<MapPin
-										size={15}
-										className="text-primary mt-0.5 shrink-0"
-									/>
-									<div>
-										<p className="text-[11px] text-muted uppercase tracking-wider font-medium mb-0.5">
-											Venue
-										</p>
-										<p className="text-sm text-fg font-medium">
-											{event.venue}
-										</p>
-									</div>
-								</div>
-
-								{/* Timings */}
-								<div className="flex items-start gap-2">
-									<Clock
-										size={15}
-										className="text-primary mt-0.5 shrink-0"
-									/>
-									<div>
-										<p className="text-[11px] text-muted uppercase tracking-wider font-medium mb-0.5">
-											Timings
-										</p>
-										<p className="text-sm text-fg font-medium">
-											{event.timings}
-										</p>
-									</div>
-								</div>
-
-								{/* Category (visible on mobile since badge is hidden) */}
-								<div className="flex items-start gap-2">
-									<Tag
-										size={15}
-										className="text-primary mt-0.5 shrink-0"
-									/>
-									<div>
-										<p className="text-[11px] text-muted uppercase tracking-wider font-medium mb-0.5">
-											Category
-										</p>
-										<p className="text-sm text-fg font-medium">
-											{event.category}
-										</p>
-									</div>
-								</div>
-							</div>
-
-							{/* Status indicator */}
-							{expired && (
-								<div className="mt-3 flex items-center gap-1.5 text-xs text-badge-red-fg">
-									<CalendarX2 size={13} />
-									<span className="font-medium">
-										This event has ended
-									</span>
-								</div>
-							)}
-						</div>
-					</motion.div>
-				)}
-			</AnimatePresence>
-		</motion.div>
+					key={key}
+					className="h-28 rounded-2xl border border-border bg-input-bg animate-pulse"
+				/>
+			))}
+		</div>
 	);
 }
 
-/* ═══════════════════════════════════════════════════════
-   EVENT LIST — Animated list with status + category tabs
-   ═══════════════════════════════════════════════════════ */
+/**
+ * The event list with its filters. The open event is in the URL
+ * (/events/:eventId), so any event can be shared as a link.
+ */
+export default function EventList({ eventId, copy, isLoading, hasError, onRetry }) {
+	const navigate = useNavigate();
+	const now = useNow();
+	const [chosenTab, setChosenTab] = useState(null);
+	const [chosenCategory, setChosenCategory] = useState(ALL);
 
-export default function EventList({ events, categories }) {
-	const [statusTab, setStatusTab] = useState("Upcoming");
-	const [activeCategory, setActiveCategory] = useState("All");
-	const [expandedId, setExpandedId] = useState(null);
-	const [visibleCount, setVisibleCount] = useState(0);
-	const itemsPerPage = useItemsPerPage();
-
-	// Split events by status, then filter by category
-	const displayEvents = useMemo(() => {
-		const isUpcoming = statusTab === "Upcoming";
-
-		// Filter by status
-		let result = events.filter((e) =>
-			isUpcoming ? !isExpired(e.display_cutoff) : isExpired(e.display_cutoff)
+	const { current, finished } = useMemo(() => {
+		const byEnd = [...(copy?.events ?? [])].sort(
+			(a, b) => Date.parse(a.display_until) - Date.parse(b.display_until),
 		);
+		return {
+			current: byEnd.filter((event) => !isFinished(event, now)),
+			finished: byEnd.filter((event) => isFinished(event, now)).reverse(),
+		};
+	}, [copy, now]);
 
-		// Filter by category
-		if (activeCategory !== "All") {
-			result = result.filter((e) => e.category === activeCategory);
-		}
+	const isLinkedFinished = finished.some((event) => String(event.id) === eventId);
+	const isLinkedKnown =
+		isLinkedFinished || current.some((event) => String(event.id) === eventId);
 
-		// Sort
-		result = [...result].sort((a, b) => {
-			if (isUpcoming) {
-				// Upcoming: nearest to current time first (soonest cutoff first)
-				return new Date(a.display_cutoff) - new Date(b.display_cutoff);
-			} else {
-				// Finished: most recently finished first (latest cutoff first)
-				return new Date(b.display_cutoff) - new Date(a.display_cutoff);
-			}
-		});
+	// Until the visitor picks a tab, a shared link decides which one is open.
+	const activeTab = chosenTab ?? (isLinkedFinished ? FINISHED : CURRENT);
+	const tabEvents = activeTab === FINISHED ? finished : current;
 
-		return result;
-	}, [events, statusTab, activeCategory]);
+	const categories = [
+		ALL,
+		...Object.keys(CATEGORY_TABS)
+			.filter((category) => tabEvents.some((event) => event.category === category))
+			.map((category) => CATEGORY_TABS[category]),
+	];
+	const activeCategory = categories.includes(chosenCategory) ? chosenCategory : ALL;
+	const visibleEvents =
+		activeCategory === ALL
+			? tabEvents
+			: tabEvents.filter((event) => CATEGORY_TABS[event.category] === activeCategory);
 
-	// Reset pagination when any filter changes
+	// Bring the event of a shared link into view, once.
+	const listRef = useRef(null);
+	const linkedIdToShow = useRef(eventId);
 	useEffect(() => {
-		setVisibleCount(itemsPerPage);
-		setExpandedId(null);
-	}, [statusTab, activeCategory, itemsPerPage]);
+		if (!linkedIdToShow.current || !isLinkedKnown) return;
+		listRef.current
+			?.querySelector('[data-linked="true"]')
+			?.scrollIntoView({ block: "nearest" });
+		linkedIdToShow.current = null;
+	}, [isLinkedKnown]);
 
-	const visible = displayEvents.slice(0, visibleCount);
-	const hasMore = visibleCount < displayEvents.length;
+	// Replace, so that Back leaves the page instead of replaying every tap.
+	const openEvent = (id) =>
+		navigate(id ? `/events/${id}` : "/events", { replace: true });
 
 	const handleToggle = (id) => {
-		setExpandedId((prev) => (prev === id ? null : id));
+		setChosenTab(activeTab);
+		openEvent(String(id) === eventId ? null : id);
+	};
+	const handleTabChange = (tab) => {
+		setChosenTab(tab);
+		if (eventId) openEvent(null);
+	};
+	const handleCategoryChange = (category) => {
+		setChosenCategory(category);
+		if (eventId) openEvent(null);
 	};
 
-	const loadMore = () => {
-		setVisibleCount((prev) =>
-			Math.min(prev + itemsPerPage, displayEvents.length)
+	const renderList = () => {
+		if (!copy) {
+			if (isLoading) return <LoadingCards />;
+			return (
+				<Message
+					icon={CloudOff}
+					title="Could not load events"
+					text={
+						navigator.onLine === false
+							? "You are offline. Events will appear once you connect."
+							: "Please try again in a little while."
+					}
+					onRetry={onRetry}
+				/>
+			);
+		}
+		if (visibleEvents.length === 0) {
+			return (
+				<Message
+					icon={CalendarX2}
+					title={activeTab === FINISHED ? "No finished events" : "No current events"}
+					text={
+						activeTab === FINISHED
+							? "Events that ended in the last 14 days appear here."
+							: "New ones are added once or twice a day."
+					}
+				/>
+			);
+		}
+		return (
+			<div className="flex flex-col gap-3">
+				{visibleEvents.map((event) => {
+					const isExpanded = String(event.id) === eventId;
+					return (
+						<div key={event.id} data-linked={isExpanded}>
+							<EventCard
+								event={event}
+								now={now}
+								isOver={activeTab === FINISHED}
+								isExpanded={isExpanded}
+								onToggle={() => handleToggle(event.id)}
+							/>
+						</div>
+					);
+				})}
+			</div>
 		);
 	};
 
+	const isOldCopy = copy && !isLoading && (hasError || copy.stale);
+	const isLinkMissing = eventId && copy && !isLoading && !isLinkedKnown;
+
 	return (
-		<div className="flex flex-col h-full">
-			{/* ── Top status tabs (Upcoming / Finished) ── */}
-			<div className="shrink-0 border-b border-border px-2 sm:px-4 py-2 sm:py-3 flex justify-center">
+		<div className="flex flex-col h-full overflow-hidden">
+			{/* Both filters are at the top: the floating menu covers the bottom right. */}
+			<div className="shrink-0 border-b border-border px-2 sm:px-4 py-1 sm:py-2">
 				<PillTabs
 					items={STATUS_TABS}
-					active={statusTab}
-					onChange={setStatusTab}
+					active={activeTab}
+					onChange={handleTabChange}
 					center
 				/>
-			</div>
-
-			{/* ── Scrollable event list ── */}
-			<div className="flex-1 overflow-y-auto px-1 py-3 sm:py-4">
-				{displayEvents.length === 0 ? (
-					<div className="text-center py-16 text-muted">
-						<CalendarX2
-							size={40}
-							className="mx-auto mb-3 opacity-40"
-						/>
-						<p className="font-medium">
-							{statusTab === "Upcoming"
-								? "No upcoming events"
-								: "No finished events"}
-						</p>
-						<p className="text-sm mt-1">
-							Try selecting a different category
-						</p>
-					</div>
-				) : (
-					<div className="flex flex-col gap-3">
-						<AnimatePresence mode="popLayout" initial={false}>
-							{visible.map((event) => (
-								<motion.div
-									key={event.id}
-									layout
-									initial={{ opacity: 0, y: -20, scale: 0.95 }}
-									animate={{ opacity: 1, y: 0, scale: 1 }}
-									exit={{ opacity: 0, scale: 0.9 }}
-									transition={{
-										...SPRING,
-										layout: SPRING,
-									}}
-								>
-									<EventItem
-										event={event}
-										isExpanded={expandedId === event.id}
-										onToggle={() =>
-											handleToggle(event.id)
-										}
-									/>
-								</motion.div>
-							))}
-						</AnimatePresence>
-
-						{/* Load More */}
-						{hasMore && (
-							<motion.button
-								initial={{ opacity: 0 }}
-								animate={{ opacity: 1 }}
-								onClick={loadMore}
-								className="mx-auto mt-2 px-6 py-2.5 rounded-xl border border-border text-sm font-medium text-muted
-									hover:text-fg hover:border-primary/30 hover:bg-primary-50 dark:hover:bg-primary-900/20 transition-colors"
-							>
-								Show More ({displayEvents.length - visibleCount}{" "}
-								remaining)
-							</motion.button>
-						)}
-					</div>
+				{categories.length > 2 && (
+					<PillTabs
+						items={categories}
+						active={activeCategory}
+						onChange={handleCategoryChange}
+					/>
 				)}
 			</div>
 
-			{/* ── Bottom category filter tabs (centered) ── */}
-			<div className="shrink-0 border-t border-border bg-bg/80 backdrop-blur-sm px-2 sm:px-4 py-2 sm:py-3">
-				<PillTabs
-					items={categories}
-					active={activeCategory}
-					onChange={setActiveCategory}
-				/>
+			<div
+				ref={listRef}
+				className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden px-2 sm:px-4 py-3 sm:py-4"
+			>
+				{isOldCopy && (
+					<div
+						className="alert alert-warning mb-3 flex items-center justify-between gap-3"
+						role="status"
+					>
+						<span>Saved copy from {formatMoment(copy.fetchedAt, now)}</span>
+						<button
+							onClick={onRetry}
+							className="font-semibold underline underline-offset-2 shrink-0"
+						>
+							Refresh
+						</button>
+					</div>
+				)}
+				{isLinkMissing && (
+					<div className="alert alert-info mb-3" role="status">
+						{isOldCopy
+							? "The event in this link is not in your saved copy. Refresh to look for it."
+							: "The event in this link is no longer available. It may have ended or been withdrawn."}
+					</div>
+				)}
+
+				{renderList()}
+
+				{copy && (
+					<p className="text-xs text-muted text-center mt-5 px-4">
+						Collected automatically. Please check the original email before relying on
+						dates.
+						{!isOldCopy && ` Last checked ${formatMoment(copy.fetchedAt, now)}.`}
+					</p>
+				)}
 			</div>
+
 		</div>
 	);
 }

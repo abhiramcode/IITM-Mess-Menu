@@ -1,39 +1,31 @@
 import React, { useEffect, useRef, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { Check, Settings, Share2 } from "lucide-react";
 import ThemeToggle from "../ui/ThemeToggle";
+import { shareLink } from "../../lib/share";
 import { APP_NAME } from "../../features/mess-menu/api/constants";
 
-const SHARE_TEXT = "Look what's in the menu today";
-
-const copyText = async (text) => {
-	if (navigator.clipboard?.writeText) {
-		try {
-			await navigator.clipboard.writeText(text);
-			return true;
-		} catch {
-			// Fall through to the legacy copy path. This is also used on HTTP
-			// LAN URLs, where the Clipboard API is unavailable.
-		}
+const getShareData = (pathname) => {
+	const { origin } = window.location;
+	if (pathname.startsWith("/events")) {
+		return {
+			title: "DigiEvents",
+			text: "See what's happening at IIT Madras",
+			url: origin + pathname,
+		};
 	}
-
-	const textarea = document.createElement("textarea");
-	textarea.value = text;
-	textarea.setAttribute("readonly", "");
-	textarea.style.position = "fixed";
-	textarea.style.top = "-9999px";
-	document.body.appendChild(textarea);
-	textarea.select();
-
-	try {
-		return document.execCommand("copy");
-	} catch {
-		return false;
-	} finally {
-		document.body.removeChild(textarea);
+	if (pathname === "/facilities") {
+		return {
+			title: "DigiFacilities",
+			text: "Check what's open at IIT Madras",
+			url: origin + pathname,
+		};
 	}
+	return { title: APP_NAME, text: "Look what's in the menu today", url: origin };
 };
 
 const Navbar = ({ onOpenSettings }) => {
+	const { pathname } = useLocation();
 	const [isCopied, setIsCopied] = useState(false);
 	const copyResetTimer = useRef(null);
 
@@ -46,39 +38,12 @@ const Navbar = ({ onOpenSettings }) => {
 	}, []);
 
 	const handleShare = async () => {
-		const url = window.location.origin;
-		const shareData = {
-			title: APP_NAME,
-			text: SHARE_TEXT,
-			url,
-		};
+		const result = await shareLink(getShareData(pathname));
+		if (result !== "copied") return;
 
-		if (typeof navigator.share === "function") {
-			try {
-				await navigator.share(shareData);
-				return;
-			} catch (error) {
-				// The user cancelled the native share sheet; do nothing.
-				if (error.name === "AbortError") return;
-				console.error("Native share failed:", error);
-			}
-		}
-
-		try {
-			const copied = await copyText(`${SHARE_TEXT}\n${url}`);
-			if (!copied) {
-				// Last resort for insecure LAN URLs where both the Share and
-				// Clipboard APIs are unavailable.
-				window.prompt("Copy this link to share:", `${SHARE_TEXT}\n${url}`);
-				return;
-			}
-
-			setIsCopied(true);
-			if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
-			copyResetTimer.current = setTimeout(() => setIsCopied(false), 2000);
-		} catch (error) {
-			console.error("Could not copy the share link:", error);
-		}
+		setIsCopied(true);
+		if (copyResetTimer.current) clearTimeout(copyResetTimer.current);
+		copyResetTimer.current = setTimeout(() => setIsCopied(false), 2000);
 	};
 
 	return (
@@ -95,7 +60,7 @@ const Navbar = ({ onOpenSettings }) => {
 					<button
 						onClick={handleShare}
 						className="p-2 rounded-full text-muted transition-colors hover:text-fg hover:bg-input-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
-						aria-label={isCopied ? "Link copied" : "Share DigiMess"}
+						aria-label={isCopied ? "Link copied" : "Share this page"}
 						title={isCopied ? "Link copied" : "Share"}
 					>
 						{isCopied ? <Check size={20} /> : <Share2 size={20} />}
