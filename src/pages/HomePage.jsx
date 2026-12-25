@@ -115,12 +115,12 @@ const HomePage = ({ onOpenSettings, onOpenFeedback }) => {
 						onOpenSettings={onOpenSettings}
 						onOpenFeedback={onOpenFeedback}
 					/>
-					<ConnectedAppsSection />
 					{/* Hold the ?install=1 landing while a setup modal is open: its save click shows the prompt. */}
 					<PwaInstallButton landOnIntent={!modalToShow} />
 					<div className="w-full max-w-7xl mx-auto px-4">
 						<div className="border-t border-border my-4 sm:my-10"></div>
 					</div>
+					<ConnectedAppsSection />
 					<MessDirectory />
 					<div className="w-full max-w-7xl mx-auto px-4">
 						<div className="border-t border-border my-4 sm:my-10"></div>

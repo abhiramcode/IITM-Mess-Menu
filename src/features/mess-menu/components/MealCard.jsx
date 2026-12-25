@@ -24,6 +24,8 @@ const MealCard = ({ title, items, commonItems, status, hasEventOverride = false 
 	};
 
 	const contentOpacityClass = status === "past" ? "opacity-60" : "";
+	// The active meal's items use the title's color, to stand out from the rest.
+	const itemsColorClass = status === "active" ? "text-fg" : "text-muted";
 
 	const renderBody = () => {
 		if (!items || items.length === 0) {
@@ -54,7 +56,7 @@ const MealCard = ({ title, items, commonItems, status, hasEventOverride = false 
 					</div>
 
 					{/* --- Main Content Area (Grows to fill space) --- */}
-					<ul className="flex-grow space-y-2 text-muted pt-4">
+					<ul className={`flex-grow space-y-2 pt-4 ${itemsColorClass}`}>
 						{items.map((item, index) => (
 							<li key={index} className="flex gap-2 items-center">
 								<Circle
