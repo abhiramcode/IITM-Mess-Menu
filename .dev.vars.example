@@ -1,0 +1,16 @@
+# Settings for the Cloudflare Pages Functions in functions/api/.
+#
+# Local:      copy this file to .dev.vars and fill in the values.
+#             .dev.vars is ignored by Git. Never commit real values.
+# Production: set the same names in the Cloudflare dashboard, under the Pages
+#             project > Settings > Variables and Secrets.
+
+# DigiEvents (read-only access to the events table)
+# Supabase dashboard > Project Settings > API Keys.
+# Use the publishable key only. Never put an sb_secret_... key here.
+SUPABASE_URL=https://your-project.supabase.co
+SUPABASE_PUBLISHABLE_KEY=sb_publishable_your_key
+
+# Feedback form (optional locally; at least one is needed to send feedback)
+SPLITFORMS_ACCESS_KEY=
+GOOGLE_SHEETS_URL=
