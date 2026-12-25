@@ -32,25 +32,28 @@ export default defineConfig(({ command }) => {
 					...(isDevServer
 						? {}
 						: {
-								// Only the app shell is downloaded during install. Route
-								// chunks, images and other assets are cached the first time
-								// they are used.
+								// Every page's code is downloaded during install. An update
+								// can activate just before an offline launch, so a chunk that
+								// waits for its first use would leave that page broken.
+								// Images are still cached the first time they are used.
 								globPatterns: [
 									"index.html",
 									"manifest.json",
 									"appName.js",
-									"assets/index-*.js",
-									"assets/index-*.css",
-									"assets/workbox-window.prod.es5-*.js",
+									"assets/*.js",
+									"assets/*.css",
 								],
+								// The date picker is large (about 64 KB compressed), so it is
+								// cached when the calendar is first opened.
+								globIgnores: ["assets/CalendarModal-*.js"],
 							}),
 					navigateFallback: "index.html",
 					navigateFallbackDenylist: [/^\/api\//],
 					cleanupOutdatedCaches: true,
 					runtimeCaching: [
 						{
-							// Hashed Vite chunks are immutable, so cache them forever
-							// (with an entry cap) after the user visits the route.
+							// Only reached by chunks that are not precached (the calendar).
+							// Hashed Vite chunks are immutable, so CacheFirst is safe.
 							urlPattern: /\/assets\/.*\.(?:js|css)$/,
 							handler: "CacheFirst",
 							options: {

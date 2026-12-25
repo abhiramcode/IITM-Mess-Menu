@@ -5,6 +5,7 @@ import AppRouter from "./router/AppRouter";
 // Global Shared Components
 import FloatingMenu from "./components/navigation/FloatingMenu";
 import UpdatePrompt from "./components/ui/UpdatePrompt";
+import ErrorBoundary, { ModalError } from "./components/ui/ErrorBoundary";
 import { MigrationApp } from "./features/mess-menu/components/MigrationApp";
 
 // Modals are loaded only when the user opens them. This keeps the menu data and
@@ -51,23 +52,39 @@ export default function App() {
 	return (
 		<ThemeProvider>
 			{/* Global Modals */}
-			<Suspense fallback={null}>
-				{modalToShow === "settings" && (
-					<SettingsModal isOpen={true} onClose={closeAllModals} />
-				)}
-				{modalToShow === "donate" && (
-					<DonateModal isOpen={true} onClose={closeAllModals} />
-				)}
-				{modalToShow === "feedback" && (
-					<FeedbackModal isOpen={true} onClose={closeAllModals} />
-				)}
-				{hasOpenedConnectedApps && (
-					<ConnectedAppsCarousel
-						isOpen={modalToShow === "connectedApps"}
-						onClose={closeAllModals}
-					/>
-				)}
-			</Suspense>
+			<ErrorBoundary
+				fallback={modalToShow ? <ModalError onClose={closeAllModals} /> : null}
+				resetKey={modalToShow}
+			>
+				<Suspense fallback={null}>
+					{modalToShow === "settings" && (
+						<SettingsModal isOpen={true} onClose={closeAllModals} />
+					)}
+					{modalToShow === "donate" && (
+						<DonateModal isOpen={true} onClose={closeAllModals} />
+					)}
+					{modalToShow === "feedback" && (
+						<FeedbackModal isOpen={true} onClose={closeAllModals} />
+					)}
+				</Suspense>
+			</ErrorBoundary>
+			{/* Separate, because it stays mounted once it has been opened. */}
+			<ErrorBoundary
+				fallback={
+					modalToShow === "connectedApps" ? (
+						<ModalError onClose={closeAllModals} />
+					) : null
+				}
+			>
+				<Suspense fallback={null}>
+					{hasOpenedConnectedApps && (
+						<ConnectedAppsCarousel
+							isOpen={modalToShow === "connectedApps"}
+							onClose={closeAllModals}
+						/>
+					)}
+				</Suspense>
+			</ErrorBoundary>
 
 			{/* Router Views */}
 			<AppRouter

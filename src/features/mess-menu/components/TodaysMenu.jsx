@@ -43,6 +43,7 @@ import {
 import MealCard from "./MealCard";
 import TodaysMenuSkeleton from "./skeletons/TodaysMenuSkeleton";
 import EventDescription from "./EventDescription";
+import ErrorBoundary, { ModalError } from "../../../components/ui/ErrorBoundary";
 
 // MUI/date-picker code is only needed after the user opens the calendar.
 const CalendarModal = lazy(() => import("./CalendarModal"));
@@ -472,14 +473,22 @@ const TodaysMenu = ({ onOpenSettings, onOpenFeedback }) => {
 			className="w-full max-w-7xl mx-auto px-4 py-4 sm:py-8"
 		>
 			{hasOpenedCalendar && (
-				<Suspense fallback={null}>
-					<CalendarModal
-						isOpen={isCalendarOpen}
-						onClose={() => setIsCalendarOpen(false)}
-						selectedDate={selectedDate}
-						onDateSelect={setSelectedDate}
-					/>
-				</Suspense>
+				<ErrorBoundary
+					fallback={
+						isCalendarOpen ? (
+							<ModalError onClose={() => setIsCalendarOpen(false)} />
+						) : null
+					}
+				>
+					<Suspense fallback={null}>
+						<CalendarModal
+							isOpen={isCalendarOpen}
+							onClose={() => setIsCalendarOpen(false)}
+							selectedDate={selectedDate}
+							onDateSelect={setSelectedDate}
+						/>
+					</Suspense>
+				</ErrorBoundary>
 			)}
 			<div className="mb-8">
 				<div className="flex flex-col sm:flex-row sm:items-center sm:gap-6 text-sm text-muted mb-1">
