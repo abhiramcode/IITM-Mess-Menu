@@ -15,6 +15,7 @@ import MenuExplorer from "../features/mess-menu/components/MenuExplorer";
 import MessDirectory from "../features/mess-menu/components/MessDirectory";
 import SetupModal from "../features/mess-menu/components/SetupModal";
 import TodaysMenu from "../features/mess-menu/components/TodaysMenu";
+import ConnectedAppsSection from "../components/navigation/ConnectedAppsSection";
 import PwaInstallButton from "../components/ui/PwaInstallButton";
 import {
 	clearInstallIntent,
@@ -114,6 +115,7 @@ const HomePage = ({ onOpenSettings, onOpenFeedback }) => {
 						onOpenSettings={onOpenSettings}
 						onOpenFeedback={onOpenFeedback}
 					/>
+					<ConnectedAppsSection />
 					{/* Hold the ?install=1 landing while a setup modal is open: its save click shows the prompt. */}
 					<PwaInstallButton landOnIntent={!modalToShow} />
 					<div className="w-full max-w-7xl mx-auto px-4">

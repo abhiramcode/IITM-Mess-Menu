@@ -1,40 +1,9 @@
 "use client";
 
 import React from "react";
-import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "motion/react";
-import { MinimalCarousel, type CarouselCard } from "../ui/MinimalCarousel";
-import { UtensilsCrossed, CalendarDays, Store } from "lucide-react";
-
-const CONNECTED_APPS_CARDS: CarouselCard[] = [
-  {
-    id: "digimess",
-    title: "DigiMess",
-    value: "Stay updated with Menu",
-    color: "bg-primary-500",
-    icon: UtensilsCrossed,
-  },
-  {
-    id: "digievents",
-    title: "DigiEvents",
-    value: "Stay updated with Events",
-    color: "bg-primary-700",
-    icon: CalendarDays,
-  },
-  {
-    id: "digifacilities",
-    title: "DigiFacilities",
-    value: "Stay updated with Facilities",
-    color: "bg-primary-900",
-    icon: Store,
-  },
-];
-
-const CARD_ROUTES: Record<string, string> = {
-  digimess: "/",
-  digievents: "/events",
-  digifacilities: "/facilities",
-};
+import { MinimalCarousel } from "../ui/MinimalCarousel";
+import { CONNECTED_APPS_CARDS } from "./connectedApps";
 
 interface ConnectedAppsCarouselProps {
   isOpen: boolean;
@@ -45,18 +14,6 @@ const ConnectedAppsCarousel: React.FC<ConnectedAppsCarouselProps> = ({
   isOpen,
   onClose,
 }) => {
-  const navigate = useNavigate();
-
-  const handleOpen = (card: CarouselCard) => {
-    const route = CARD_ROUTES[card.id];
-    if (route) {
-      onClose();
-      navigate(route);
-    }
-  };
-
-
-
   return (
     <AnimatePresence>
       {isOpen && (
@@ -84,10 +41,7 @@ const ConnectedAppsCarousel: React.FC<ConnectedAppsCarouselProps> = ({
             exit={{ opacity: 0, y: 16 }}
             transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
           >
-            <MinimalCarousel
-              cards={CONNECTED_APPS_CARDS}
-              onOpenClick={handleOpen}
-            />
+            <MinimalCarousel cards={CONNECTED_APPS_CARDS} onCardClick={onClose} />
           </motion.div>
         </motion.div>
       )}
@@ -96,4 +50,3 @@ const ConnectedAppsCarousel: React.FC<ConnectedAppsCarouselProps> = ({
 };
 
 export default ConnectedAppsCarousel;
-
