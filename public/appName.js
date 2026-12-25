@@ -1,2 +1,2 @@
 // public/appName.js
-window.APP_NAME = "DigiMess";
+window.APP_NAME = "DigiMessOld";
